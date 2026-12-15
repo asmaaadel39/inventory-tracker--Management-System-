@@ -1,0 +1,14 @@
+node_modules/
+.env
+
+# Your real data stays on your computer, never on GitHub
+data/*
+!data/.gitkeep
+uploads/*
+!uploads/.gitkeep
+demo-data/
+demo-uploads/
+
+.DS_Store
+Thumbs.db
+*.log

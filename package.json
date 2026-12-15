@@ -1,0 +1,35 @@
+{
+  "name": "inventory-tracker",
+  "version": "3.0.0",
+  "description": "Inventory and operations system for office purchasing: weekly items, payments, Excel import, analytics, quarterly optimization plan and market watch (optional Anthropic API).",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "demo": "node scripts/seed-demo.js",
+    "sample": "node scripts/make-sample.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "keywords": [
+    "inventory",
+    "operations",
+    "express",
+    "sqlite",
+    "excel",
+    "analytics",
+    "anthropic",
+    "claude",
+    "optimization"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "adm-zip": "^0.5.18",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}
