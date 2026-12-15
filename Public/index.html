@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Tracker</title>
+  <meta name="description" content="Weekly inventory counts, payments and petty cash with automatic totals, Excel import and analytics.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0d'/%3E%3Cpath d='M8 12l8-4 8 4v9l-8 4-8-4z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M8 12l8 4 8-4M16 16v9' stroke='%23e8251a' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div>
+        <h1>Inventory Tracker</h1>
+        <p>Weekly purchasing, payments and receipts, with analytics and a quarterly plan to spend less.</p>
+      </div>
+      <div class="acts">
+        <label class="cur"><span class="sr">Currency</span><select id="cur" aria-label="Currency"></select></label>
+        <a class="btn" id="exportBtn" href="/api/export.xlsx" hidden>Export to Excel</a>
+        <button class="pri" id="newBtn">+ New week</button>
+      </div>
+    </div>
+    <nav class="wrap tabs" aria-label="Sections">
+      <a href="#weeks">Weeks</a>
+      <a href="#payments">Payments</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#plan">Plan</a>
+      <a href="#data">Data</a>
+    </nav>
+  </header>
+
+  <!-- Weeks -->
+  <div data-view="weeks">
+    <div class="kpis band">
+      <div class="kpi big"><span id="kMonthLbl">This month</span><b id="kMonth">—</b></div>
+      <div class="kpi"><span>Weeks this month</span><b id="kWeeks">—</b></div>
+      <div class="kpi"><span>All-time total</span><b id="kAll">—</b></div>
+      <div class="kpi" id="kMissBox"><span>Weeks missing proof</span><b id="kMiss">—</b></div>
+    </div>
+    <main class="wrap">
+      <aside id="list" aria-label="Weeks"><div class="empty">Loading your weeks…</div></aside>
+      <section id="editor" aria-live="polite"></section>
+    </main>
+    <section class="wrap months">
+      <h2>Monthly totals</h2>
+      <div id="months"><p class="muted">Your months will appear here once you add a week.</p></div>
+    </section>
+  </div>
+
+  <!-- Payments -->
+  <div data-view="payments" hidden>
+    <div class="kpis band" id="pKpis"></div>
+    <section class="wrap page">
+      <form id="pForm" class="card addform" data-kind="expense" autocomplete="off">
+        <h2>Add a payment</h2>
+        <div class="fgrid">
+          <label>Type<select name="kind" id="pKind">
+            <option value="expense">Payment (money out)</option>
+            <option value="topup">Cash received</option>
+            <option value="balance">Cash count (balance)</option>
+          </select></label>
+          <label>Date<input type="date" name="date" id="pDate" required></label>
+          <label>Paid from<input name="source" id="pSourceIn" list="sourceList" value="Petty cash" required></label>
+          <label class="ex">Vendor<input name="vendor" id="pVendor" placeholder="e.g. Talabat"></label>
+          <label class="wide">Description<input name="description" placeholder="What was it for?"></label>
+          <label class="ex">Receipt no.<input name="reference"></label>
+          <label>Amount<input name="amount" inputmode="decimal" required placeholder="0.00"></label>
+          <button class="pri" type="submit">Add</button>
+        </div>
+        <datalist id="sourceList"></datalist>
+        <p class="muted small">Category is filled in automatically from the vendor and description.</p>
+      </form>
+
+      <div class="filters">
+        <label><span class="sr">Year</span><select id="pYear" aria-label="Year"></select></label>
+        <label><span class="sr">Source</span><select id="pSource" aria-label="Source"></select></label>
+        <label class="grow"><span class="sr">Search</span><input id="pSearch" type="search" placeholder="Search vendor, description, receipt…"></label>
+      </div>
+      <div class="scroll"><table class="tbl stack ptbl">
+        <thead><tr><th>Date</th><th>Source</th><th>Vendor · details</th><th>Category</th><th class="r">Amount</th><th></th></tr></thead>
+        <tbody id="pRows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <!-- Analytics -->
+  <div data-view="analytics" hidden>
+    <section class="wrap page">
+      <div class="sech pagehead"><h2>Analytics</h2>
+        <label><span class="sr">Year</span><select id="aYear" aria-label="Year"></select></label>
+      </div>
+      <div id="aBody"><p class="muted">Loading…</p></div>
+    </section>
+  </div>
+
+  <!-- Plan -->
+  <div data-view="plan" hidden>
+    <section class="wrap page">
+      <div class="sech pagehead"><h2>Quarterly optimization plan</h2>
+        <label class="qsel">Plan for <select id="plQuarter" aria-label="Quarter"></select></label>
+      </div>
+      <p class="lead">Each quarter, plan the next one from your own purchases and current market prices, and aim below what you spent last quarter.</p>
+      <div id="plAi"></div>
+      <div id="plBody"><p class="muted">Loading…</p></div>
+    </section>
+  </div>
+
+  <!-- Data -->
+  <div data-view="data" hidden>
+    <section class="wrap page">
+      <h2>Data</h2>
+      <p class="lead">Bring in Excel or CSV files, look at any file without saving it, and keep a backup of everything.</p>
+
+      <h3 class="hist">Import</h3>
+      <p class="muted">The app recognises each sheet by its column headings:</p>
+      <div class="howto">
+        <div><b>Purchased items</b><span>Date · Item name · Quantity · Unit price / Total price, or just Price</span></div>
+        <div><b>Card payments</b><span>Date · Receipt number · Company · Purpose · Total</span></div>
+        <div><b>Petty cash</b><span>Date · Description · Cash (Out) · Cash (In) · Balance</span></div>
+        <div><b>Water deliveries</b><span>Date · PCS · Amount · Balance</span></div>
+      </div>
+      <label class="drop big" id="iDrop"><strong>Drop an .xlsx or .csv file here, or click to choose</strong>
+        <span>You'll see a preview before anything is saved. Rows already in the app are skipped, so you can import an updated file again.</span>
+        <input type="file" id="iFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label>
+      <p id="iMsg" class="msg" aria-live="polite"></p>
+      <div id="iPreview"></div>
+      <h3 class="hist">Import history</h3>
+      <div id="iHistory"></div>
+
+      <h3 class="hist">Quick analysis</h3>
+      <p class="muted">See analytics for any file (a supplier statement, a colleague's sheet) without adding it to your data.</p>
+      <label class="drop" id="qDrop"><strong>Drop a file to analyse</strong><span>.xlsx or .csv. Nothing is saved unless you choose to.</span>
+        <input type="file" id="qFile" accept=".xlsx,.csv" hidden></label>
+      <p id="qMsg" class="msg" aria-live="polite"></p>
+      <div id="qResult"></div>
+
+      <h3 class="hist">Backup</h3>
+      <div class="cards two">
+        <div class="card">
+          <h3>Download a backup</h3>
+          <p class="muted">One .zip file with all weeks, payments, plans and receipts. Make one monthly, and always before deleting a codespace.</p>
+          <a class="btn pri" href="/api/backup" download>Download backup</a>
+        </div>
+        <div class="card">
+          <h3>Restore a backup</h3>
+          <p class="muted">Replaces <b>all</b> current data with the backup's.</p>
+          <label class="drop" id="rDrop"><strong>Choose a backup .zip</strong><input type="file" id="rFile" accept=".zip,application/zip" hidden></label>
+          <p id="rMsg" class="msg" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
